@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "cullify",
+  "version": "${version}",
+  "name": "Cullify",
+  "description": "Level of detail for grass, flowers and other plants. Fewer polygons far away, without plants popping in and out.",
+  "authors": ["Fluxsyum Studios"],
+  "contact": {
+    "sources": "https://github.com/FluxsyumStudios/Cullify",
+    "issues": "https://github.com/FluxsyumStudios/Cullify/issues"
+  },
+  "license": "GPL-3.0-only",
+  "icon": "cullify.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.fluxsyum.cullify.client.CullifyFabric"],
+    "modmenu": ["com.fluxsyum.cullify.client.ModMenuPage"],
+    "sodium:config_api_user": ["com.fluxsyum.cullify.client.SodiumPage"]
+  },
+  "mixins": ["cullify.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "${minecraft_version}",
+    "fabric-api": "*"
+  }
+}

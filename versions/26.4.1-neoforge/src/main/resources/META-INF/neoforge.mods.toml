@@ -1,0 +1,32 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "GPL-3.0-only"
+issueTrackerURL = "https://github.com/FluxsyumStudios/Cullify/issues"
+
+[[mods]]
+modId = "cullify"
+version = "${version}"
+displayName = "Cullify"
+authors = "Fluxsyum Studios"
+iconFile = "cullify.png"
+description = "Level of detail for grass, flowers and other plants. Fewer polygons far away, without plants popping in and out."
+
+[[mixins]]
+config = "cullify.mixins.json"
+
+[modproperties.cullify]
+"sodium:config_api_user" = "com.fluxsyum.cullify.client.SodiumPage"
+
+[[dependencies.cullify]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.4,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.cullify]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft_version}]"
+ordering = "NONE"
+side = "CLIENT"

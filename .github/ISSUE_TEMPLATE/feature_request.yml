@@ -1,0 +1,8 @@
+name: Idea or port / Ideia ou porte
+description: Suggest a feature or another Minecraft version / Sugira uma função ou outra versão do Minecraft
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes: { label: What would you like? / O que você gostaria? }
+    validations: { required: true }

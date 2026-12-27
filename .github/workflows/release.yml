@@ -1,0 +1,30 @@
+# Pushing a version tag builds every target and publishes the release with docs/releases/<tag>.md.
+name: Release
+
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: jars
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ls -l jars
+          gh release create "$TAG" jars/*.jar --verify-tag --title "Cullify $TAG" --notes-file "docs/releases/$TAG.md"

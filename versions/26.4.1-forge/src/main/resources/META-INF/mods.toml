@@ -1,0 +1,27 @@
+modLoader = "javafml"
+loaderVersion = "[68,)"
+license = "GPL-3.0-only"
+issueTrackerURL = "https://github.com/FluxsyumStudios/Cullify/issues"
+
+[[mods]]
+modId = "cullify"
+version = "${version}"
+displayName = "Cullify"
+authors = "Fluxsyum Studios"
+logoFile = "cullify.png"
+displayTest = "IGNORE_ALL_VERSION"
+description = "Level of detail for grass, flowers and other plants. Fewer polygons far away, without plants popping in and out."
+
+[[dependencies.cullify]]
+modId = "forge"
+mandatory = true
+versionRange = "[68,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.cullify]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[${minecraft_version}]"
+ordering = "NONE"
+side = "CLIENT"

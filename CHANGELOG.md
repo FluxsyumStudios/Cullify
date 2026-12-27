@@ -2,6 +2,50 @@
 
 All notable changes to **Cullify** are documented here.
 
+## [2.0.0] - 2026-12-27
+
+Rewritten from scratch.
+
+### Changed
+* **Plants no longer disappear.** Distant plants change little by little, each one at its own moment, instead of being removed and added back. What is behind the camera changes first.
+* **Walking no longer rebuilds chunks all the time.** Before, every section on the culling border was rebuilt every 6 blocks, and every section that came into range was built twice. Now a section is rebuilt only when it changes level, a few per tick, and new chunks get the right level the first time.
+* **Joining a world no longer reloads all chunks twice.**
+* **New settings screen** with an animated preview of the field, mouse wheel and arrow key control, and right-click to restore a value. The same screen opens from Mod Menu, the mods list and Sodium.
+* **Settings start fresh** in `config/cullify.json`. The old file is not read.
+* **New logo.**
+* Smaller jars: about 85 KB instead of up to 7.8 MB. The old logo was stored twice at full size.
+
+### Added
+* Minecraft 26.4.1 on Fabric, NeoForge and Forge.
+* Fabric for Minecraft 1.20.1.
+* Plants from other mods are recognised by the shape of their model.
+* `excluded` list in the config file.
+
+### Removed
+* The eight culling shapes, Smart Scale, light-aware culling, the debug HUD and the benchmark report files.
+
+### Fixed
+* Unexpected Sodium versions no longer crash the game at startup: the effect turns off instead.
+* Forge 1.20.1 no longer marks servers without Cullify as incompatible.
+
+---
+
+## [1.4.5] - 2026-07-13
+
+### 🐛 Bug Fixes (Calculation Logic)
+* **📐 Shape Classification Fix (TRIANGLE / STAR)**: The chunk-section classifier used unsigned (mirrored) distances, so asymmetric shapes were evaluated as if every section sat in the positive quadrant. Sections behind the player could be wrongly marked "fully kept" (vegetation never culled) or wrongly culled. The classifier now receives signed section bounds and matches the per-block shape math exactly on every side of the player.
+* **⬡ Hexagon Over-Culling Fix**: The fast radial rejection used the configured limit as the culling radius, but the hexagon's farthest corners extend to ~115% of the limit. Sections near the hexagon's Z-extremes were culled while still inside the visible shape. The rejection now uses the true circumradius.
+* **⭐ Star Concavity Fix**: The star shape is concave (union of two triangles), so a section whose four corners are inside the union is not necessarily fully inside. Sections are now only marked "fully kept" when all corners sit inside the same triangle.
+* **🎲 LOD Hash Quality**: Completed the fmix64 finalizer (both multiply rounds) in the deterministic LOD density hash, removing visible stripe patterns in thinned vegetation at low density settings.
+
+### ⚡ Performance Optimizations
+* **♻️ Shared Section Classifier**: Unified the duplicated section-classification math from `ClientEventHandler` and the Sodium `LevelSlice` mixin into a single, corrected implementation in `CullifyMod`.
+* **🟰 Equal-Distance Reuse**: When grass/flower/other culling distances are equal (the default), the section classifier now computes the result once and reuses it, skipping up to 2/3 of the classification work.
+* **🖱️ Hit-Outline Early-Out**: The block-outline mixin now checks the cached enable flags before fetching the block state, removing per-frame config lookups.
+* **💾 Atomic Config Saves** *(Fabric)*: The config file is written to a temp file and atomically moved into place, so a crash mid-save can never corrupt `cullify.json`.
+
+---
+
 ## [1.4.0] - 2026-07-12
 
 ### ✨ New Features

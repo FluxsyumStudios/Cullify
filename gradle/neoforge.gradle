@@ -1,0 +1,20 @@
+plugins { id 'net.neoforged.moddev' }
+ext.jar_task = 'jar'
+apply from: rootProject.file('gradle/common.gradle')
+
+neoForge {
+    version = loader_version
+    runs {
+        client {
+            client()
+            gameDirectory = rootProject.file("run/$project.name")
+            // -Pworld=<folder in saves> opens that world directly.
+            if (project.hasProperty('world')) programArguments.addAll '--quickPlaySingleplayer', project.world
+        }
+    }
+    mods { cullify { sourceSet sourceSets.main } }
+}
+
+dependencies {
+    compileOnly "net.caffeinemc:sodium-neoforge-api:$sodium_version"
+}

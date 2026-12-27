@@ -1,0 +1,27 @@
+plugins { id 'net.neoforged.moddev.legacyforge' }
+ext.jar_task = 'reobfJar'
+apply from: rootProject.file('gradle/common.gradle')
+
+legacyForge {
+    version = "$minecraft_version-$loader_version"
+    runs {
+        client {
+            client()
+            gameDirectory = rootProject.file("run/$project.name")
+            if (project.hasProperty("world")) programArguments.addAll "--quickPlaySingleplayer", project.world
+        }
+    }
+    mods { cullify { sourceSet sourceSets.main } }
+}
+
+mixin {
+    add sourceSets.main, 'cullify.refmap.json'
+    config 'cullify.mixins.json'
+}
+
+dependencies {
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    compileOnly 'maven.modrinth:embeddium:0.3.31+mc1.20.1'
+}
+
+tasks.named('jar') { manifest.attributes 'MixinConfigs': 'cullify.mixins.json' }

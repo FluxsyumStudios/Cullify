@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "com.fluxsyum.cullify.mixin",
+  "compatibilityLevel": "JAVA_${mixin_java}",
+  "refmap": "cullify.refmap.json",
+  "client": [${mixins}],
+  "injectors": { "defaultRequire": 1 }
+}

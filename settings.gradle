@@ -1,16 +1,46 @@
 pluginManagement {
     repositories {
-        maven {
-            name = 'Fabric'
-            url = 'https://maven.fabricmc.net/'
-        }
-        mavenCentral()
+        maven { url = 'https://maven.fabricmc.net/' }
+        maven { url = 'https://maven.neoforged.net/releases' }
+        maven { url = 'https://maven.minecraftforge.net' }
         gradlePluginPortal()
+        mavenCentral()
+    }
+    plugins {
+        id 'net.fabricmc.fabric-loom' version '1.20.2'
+        id 'net.fabricmc.fabric-loom-remap' version '1.20.2'
+        id 'net.neoforged.moddev' version '2.0.152'
+        id 'net.minecraftforge.gradle' version '7.0.42'
+        id 'net.neoforged.moddev.legacyforge' version '2.0.152'
     }
 }
-
 plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
 
 rootProject.name = 'cullify'
+
+// target -> build script in gradle/
+def targets = [
+    '1.20.1-forge'   : 'forge',
+    '1.20.1-fabric'  : 'fabric-remap',
+    '1.21.1-neoforge': 'neoforge',
+    '1.21.1-fabric'  : 'fabric-remap',
+    '26.1.2-neoforge': 'neoforge',
+    '26.1.2-fabric'  : 'fabric',
+    '26.4.1-neoforge': 'neoforge',
+    '26.4.1-fabric'  : 'fabric',
+    '26.4.1-forge'   : 'forge-modern',
+]
+
+// -Ponly=1.21.1-neoforge[,1.20.1-fabric] configures just those targets, so nothing else is downloaded.
+def only = providers.gradleProperty('only').orNull?.split(',')*.trim()
+only?.each { if (!targets.containsKey(it)) throw new GradleException("Unknown target '$it'. Available: ${targets.keySet().join(', ')}") }
+
+targets.each { name, script ->
+    if (only == null || name in only) {
+        include name
+        project(":$name").projectDir = file("versions/$name")
+        project(":$name").buildFileName = "../../gradle/${script}.gradle"
+    }
+}

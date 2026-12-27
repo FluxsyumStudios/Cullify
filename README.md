@@ -1,79 +1,66 @@
-# 🍃 What is Cullify?
+<p align="center"><img src="docs/logo/banner-wide.svg" width="100%" alt="Cullify: plant level of detail"></p>
 
-**Cullify** is a client-side mod that culls decorative vegetation blocks (such as grass, flowers, ferns, algae, and kelp) based on distance from the player and customizable geometric shapes. By preventing distant or non-visible vegetation blocks from rendering, it reduces rendering load (vertex throughput and draw calls) without altering or removing the actual blocks in the world.
+<p align="center">Level of detail for grass, flowers and other plants.</p>
 
-![](https://media.forgecdn.net/attachments/description/1582707/description_05ea2d15-cd00-4163-8d3a-6ca29b19e3a0.png)
+Plants are among the most expensive things Minecraft draws: a single tuft of grass has as many faces as two thirds of a full block, and a plains biome has thousands of them. Cullify draws distant plants with simpler models, so the field still looks like a field.
 
----
+| Distance (Balanced) | What is drawn |
+| --- | --- |
+| 0 to 48 blocks | The original model |
+| 48 to 168 | Eight small steps. Each plant slowly closes one of its two planes, and some sink into the ground while the others get a little wider |
+| Beyond 168 | 30% of the plants, one plane each: about 15% of the original faces |
 
-## ✨ Features
+Every plant changes at its own moment, so there is no visible border. Whatever is behind you changes first, before you look back.
 
-* ⚙️ **Vegetation Culling** — Reduces rendering load by hiding vegetation blocks that are beyond a configured distance.
-* 📐 **8 Geometric Culling Shapes** — Customizable boundaries to control culling behavior around the player.
-* 📉 **LOD Density Filter** — Deterministic, hash-based density filtering that thins out outer vegetation (75%, 50%, or 25%) to save CPU overhead near the boundary.
-* 🌿 **Double-Tall Vegetation Support** — Synchronizes culling between the bottom and top halves of double-tall blocks (like sunflowers or tall grass) to prevent visual discrepancies.
-* ⚙️ **In-Game Config Menu** — A configuration screen accessible via the `K` keybind, chat commands, or the NeoForge mods menu.
-* 📊 **Real-Time Statistics HUD** — On-screen overlay tracking culled blocks, water replacements, chunk updates, and draw calls.
-* 🧪 **Native Sodium Compatibility** — Direct hooks into Sodium's internal LevelSlice rendering pipeline and Sodium Options API.
+Plants are not hidden by default. If you want that, set **Hide after** in the settings.
 
----
+## Versions
 
-## 📐 Geometric Culling Shapes
+| Minecraft | Fabric | NeoForge | Forge |
+| --- | :---: | :---: | :---: |
+| 26.4.1 | ✔ | ✔ | ✔ |
+| 26.1.2 | ✔ | ✔ | |
+| 1.21.1 | ✔ | ✔ | |
+| 1.20.1 | ✔ | | ✔ |
 
-Unlike traditional culling mods, Cullify offers flexible mathematical boundary checks on both the horizontal plane (X/Z) and the vertical axis (Y):
+Client side only: it works on any server. Fabric needs Fabric API. Sodium and Embeddium are supported and optional.
 
-| Icon | Shape | Geometry Mode | Description |
-| :---: | :--- | :--- | :--- |
-| 🟢 | **Sphere** | 3D Sphere | Culls blocks outside a 3D spherical radius. |
-| 🌀 | **Cylinder** | Cylinder | Culls blocks outside a horizontal circular radius (infinite Y). |
-| 📦 | **Box** | 3D Box | Culls blocks outside a 3D cubical bounding box. |
-| 🔺 | **Triangle** | Triangle | Culls blocks outside an equilateral triangular boundary centered on the player. |
-| ⬡ | **Hexagon** | Hexagon | Culls blocks outside a hexagonal boundary. |
-| ⭐ | **Star** | Star | Culls blocks outside a 6-point star (union of two intersecting triangles). |
-| ⏹️ | **Square** | Square | Culls blocks outside a flat square grid. |
-| 🔵 | **Circle** | Circle | Culls blocks outside a flat horizontal circular boundary. |
+## Settings
 
----
+Press `K`, type `/cullify`, or open it from Mod Menu, the mods list, or Sodium's video settings. Drag the light on the field to choose how far plants keep full detail. The mouse wheel and arrow keys fine-tune a value, and right-click restores its default.
 
-## 🎮 Controls & Commands
+`/cullify benchmark` turns the camera once with Cullify off and once with it on, then prints both results in chat. Turn VSync and the frame limit off first.
 
-Configuring and inspecting Cullify in-game is straightforward:
+`config/cullify.json` has two more options:
 
-### ⌨️ Keybinds
-* `K` — Opens the custom Cullify GUI Config Screen.
+- `rebuildsPerTick`: how many chunk sections may be rebuilt per tick while you move (default 3).
+- `excluded`: block ids that always keep their original model, such as `"minecraft:sugar_cane"`.
 
-### 💬 Chat Commands
-* `/cullify menu` — Opens the configuration GUI menu.
-* `/cullify benchmark` — Performs a benchmark of the mod and displays the results in chat.
-* `/cullify debug` — Toggles the real-time statistics HUD overlay.
-* `/cullify stats` — Prints current performance statistics directly into the chat.
-* `/cullify verbose` — Toggles verbose logging for debugging.
-* `/cullify reload` — Forces a complete reload of the client level renderer chunks.
+## Questions
 
----
+**Does it work with plants from other mods?** Yes, when they use the usual crossed-planes model. Cullify looks at the shape of the model, not at a list of names.
 
-## 🔌 Compatibility & Requirements
+**Bamboo? Leaves?** No. They are not crossed planes. Use a leaf culling mod next to Cullify.
 
-* **Sodium / Embeddium:** Fully integrated. Hooks directly into Sodium's internal LevelSlice rendering pipeline to batch-cull blocks in MDI (*Multi-Draw Indirect*) buffers. The Culling Shape options and configurations are also registered directly inside Sodium's Video Settings menu!
-* **Vanilla Renderer:** Fallback compatibility included for the standard Minecraft block rendering pipeline.
-* **🔒 100% Client-Side:** This mod runs entirely on your client. You can join any server (Vanilla, Spigot, Forge, Paper, etc.) without any issues!
+**Are crops thinned out?** No. Crops, saplings, mushrooms, sugar cane and kelp get the simpler model far away, but every one of them stays visible.
 
----
+## Building
 
-## 📄 License & Modpack Usage
+You need JDK 25 to start Gradle. It downloads the JDKs each version needs.
 
-This mod is available under the **GNU General Public License v3 (GPL-3.0)**.
+```sh
+./gradlew build                          # every version, jars in build/libs
+./gradlew build -Ponly=1.21.1-neoforge   # just one
+```
 
-> 📦 **Modpack Permissions:** Feel free to include Cullify in any of your modpacks on CurseForge, Modrinth, or private launchers! Credits are appreciated but not required.
+| Folder | Contents |
+| --- | --- |
+| `common` | Everything that does not touch Minecraft: levels, scheduling, settings, screen |
+| `mc` | Code shared by Minecraft versions with the same API |
+| `loader` | Code shared by versions of the same loader |
+| `versions` | One folder per jar: dependency versions and the few files only it needs |
+| `gradle` | One build script per loader |
 
----
+## License
 
-## ⚡ Vibe Coding
-
-This mod was built 100% using **Vibe Coding**! Developed entirely through AI-assisted pair programming, dynamic prompt iterations, and automated compilation loops. *Let the vibes render!*
-
----
-
-### Developed by Fluxsyum Studios
-
-<img src="https://media.forgecdn.net/attachments/description/1591619/description_c030207b-1fd1-4d6b-a63f-110a6857477a.png" width="128" height="128"> <img src="https://media.forgecdn.net/attachments/description/1591619/description_970fde9d-b61f-455d-8366-f85cf6fe0ca4.png" width="128" height="128">
+[GPL-3.0](LICENSE)

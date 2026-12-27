@@ -1,0 +1,34 @@
+// Forge on unobfuscated Minecraft (26.1 and newer).
+plugins { id 'net.minecraftforge.gradle' }
+apply plugin: 'java'
+ext.jar_task = 'jar'
+apply from: rootProject.file('gradle/common.gradle')
+
+minecraft {
+    runs {
+        register('client') {
+            workingDir = rootProject.layout.projectDirectory.dir("run/$project.name")
+            args '--mixin.config', 'cullify.mixins.json'
+            if (project.hasProperty('world')) args '--quickPlaySingleplayer', project.world
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:$minecraft_version-$loader_version")
+}
+
+tasks.named('jar') { manifest.attributes 'MixinConfigs': 'cullify.mixins.json' }
+
+// Forge only finds a mod in development when classes and resources share a folder.
+sourceSets.main {
+    def merged = layout.buildDirectory.dir('merged')
+    output.resourcesDir = merged
+    java.destinationDirectory = merged
+}

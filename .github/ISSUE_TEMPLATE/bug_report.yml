@@ -1,0 +1,29 @@
+name: Bug or crash / Bug ou crash
+description: Something is broken / Algo não funciona
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / O que aconteceu?
+      description: What you did, what you expected and what you saw. / O que você fez, o que esperava e o que viu.
+    validations: { required: true }
+  - type: dropdown
+    id: version
+    attributes:
+      label: Minecraft and loader / Minecraft e loader
+      options: [26.1.2 NeoForge, 26.1.2 Fabric, 1.21.1 NeoForge, 1.21.1 Fabric, 1.20.1 Forge, 1.20.1 Fabric]
+    validations: { required: true }
+  - type: input
+    id: cullify
+    attributes: { label: Cullify version / Versão do Cullify, placeholder: 2.0.0 }
+    validations: { required: true }
+  - type: input
+    id: renderer
+    attributes: { label: Sodium, Embeddium or Iris version / Versão do Sodium, Embeddium ou Iris }
+  - type: textarea
+    id: log
+    attributes:
+      label: latest.log
+      description: Drag the file here. Without it a crash cannot be fixed. / Arraste o arquivo aqui. Sem ele não dá para corrigir um crash.
+    validations: { required: true }
